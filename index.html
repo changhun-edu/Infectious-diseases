@@ -263,6 +263,24 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgu
 .nomatch-note { margin-top:12px; padding-top:10px; border-top:1px solid var(--blue-border); font-size:12px; color:#3A5DA8; line-height:1.75; }
 .source-note { margin-top:20px; font-size:11px; color:var(--ink-3); text-align:center; line-height:1.6; }
 .credit-note { margin:32px 0 20px; font-size:11px; color:var(--ink-3); text-align:center; letter-spacing:.03em; user-select:none; opacity:.7; }
+/* ⓘ 출처·오픈소스 라이선스 */
+.lic-btn { position:fixed; right:14px; bottom:14px; z-index:300; padding:7px 12px; font-size:11.5px; font-weight:600; color:var(--ink-2); background:var(--card); border:1px solid var(--line-2); border-radius:18px; box-shadow:0 2px 8px rgba(0,0,0,.10); cursor:pointer; font-family:inherit; }
+.lic-btn:hover { color:var(--blue); border-color:var(--blue); }
+.lic-overlay { display:none; position:fixed; inset:0; z-index:400; background:rgba(22,25,31,.45); padding:16px; align-items:center; justify-content:center; }
+.lic-overlay.open { display:flex; }
+.lic-modal { background:var(--card); border-radius:var(--radius-lg); width:100%; max-width:560px; max-height:86vh; display:flex; flex-direction:column; box-shadow:0 10px 32px rgba(0,0,0,.2); }
+.lic-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); }
+.lic-head h2 { font-size:15px; font-weight:700; color:var(--ink); }
+.lic-close { width:32px; height:32px; border:none; background:var(--card-2); border-radius:50%; font-size:18px; line-height:1; color:var(--ink-2); cursor:pointer; }
+.lic-body { overflow-y:auto; padding:6px 16px 16px; font-size:12.5px; line-height:1.7; color:var(--ink-2); }
+.lic-body h3 { font-size:13px; font-weight:700; color:var(--ink); margin:14px 0 6px; }
+.lic-body ul { padding-left:18px; }
+.lic-body li { margin-bottom:5px; }
+.lic-body .lic-sub { font-size:11.5px; color:var(--ink-3); }
+.lic-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:4px; }
+.lic-table th, .lic-table td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+.lic-table th { background:var(--card-2); font-weight:700; color:var(--ink); }
+.credit-note { padding-bottom:36px; }
 </style>
 </head>
 <body>
@@ -351,12 +369,12 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgu
   </div>
   <div class="dis-list" id="dis-list"></div>
   <div id="dis-detail"></div>
-  <p class="source-note">※ 등교중지 기간은 교육부 「학교 감염병 예방·위기대응 매뉴얼 제3차 개정판」 기준입니다.<br>방역당국이 별도 관리지침을 제시하면 그 지침을 우선 적용합니다 · 법 개정 시 목록이 변경될 수 있습니다.</p>
+  <p class="source-note">※ 등교중지 기간은 교육부 「학교 감염병 예방·위기대응 매뉴얼 제3차 개정판(초·중·고·특수학교용)」(발간등록번호 11-1342000-001007-01) 기준입니다.<br>방역당국이 별도 관리지침을 제시하면 그 지침을 우선 적용합니다 · 법 개정 시 목록이 변경될 수 있습니다.</p>
 </div>
 
 <div class="page" id="tab-stats">
   <div class="season-box" id="season-box"></div>
-  <p class="stats-hint">아이들이 자주 걸리는 감염병의 연간 발생 순위입니다.<br>카드를 누르면 등교중지 기간과 예방 방법을 확인할 수 있습니다.</p>
+  <p class="stats-hint">아이들에게 흔한 감염병의 전국 연간 신고 순위입니다 (전 연령 합계).<br>카드를 누르면 등교중지 기간과 예방 방법을 확인할 수 있습니다.</p>
   <div class="filter-row">
     <select id="stat-year">
       
@@ -364,12 +382,12 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgu
     <button class="fetch-btn" onclick="fetchStats()" id="fetch-btn">조회</button>
   </div>
   <div id="stats-result"><div class="empty-state">조회 버튼을 눌러주세요.</div></div>
-  <div class="source-note">출처: 질병관리청 전수신고 감염병 발생현황 (공공데이터포털)<br>전국 기준 · 의료기관 신고일 기준 집계<br>최근 연도는 잠정통계로, 추후 변경될 수 있습니다</div>
+  <div class="source-note">출처: 질병관리청, 「질병관리청_전수신고 감염병 발생현황」, 공공데이터포털(www.data.go.kr)<br>공공누리 제4유형(출처표시·상업적 이용금지·변경금지) · 신고 수치는 원자료 그대로 표시<br>전국 기준 · 의료기관 신고일 기준 집계 · 최근 연도는 잠정통계로, 추후 변경될 수 있습니다</div>
 </div>
 
 <script>
 
-const API_KEY='9e644bbc9679873e697c8e70127dc6c6d1073968698887cef1fc34aba8e0a36c';
+/* 공공데이터포털 인증키는 서버(/api/stats)에서만 사용 — 화면 코드에 두지 않는다 */
 /* ▼ Cloudflare Workers URL을 배포 후 여기에 입력하세요
    예) 'https://disease-proxy.XXX.workers.dev'
    미입력 시 직접 호출을 시도하며 CORS 오류가 날 수 있습니다. */
@@ -1201,7 +1219,7 @@ async function fetchStats(){
     const fallbackNote=r.fellBack
       ? '<div class="notice-box amber" style="margin-bottom:12px">📌 '+r.requested+'년은 아직 집계 중이라 '+r.year+'년 자료를 보여드립니다.</div>'
       : '';
-    const header='<div class="top5-header"><div class="top5-title">아이들이 많이 걸린 감염병 TOP 5</div><div class="top5-period">'+r.year+'년 · 전국</div></div>';
+    const header='<div class="top5-header"><div class="top5-title">아이들에게 흔한 감염병 TOP 5</div><div class="top5-period">'+r.year+'년 · 전국 · 전 연령</div></div>';
     const cards=top5.map(function(it,i){
       const pct=Math.round(it.cnt/maxCnt*100);
       const dis=DISEASES.find(function(d){return d.n.includes(it.name)||it.name.includes(d.n);});
@@ -1254,5 +1272,44 @@ loadOutbreakBanner();
 </script>
 <p class="credit-note">© 2026 최창훈</p>
 </div><!-- /app-wrap -->
+
+<button class="lic-btn" type="button" onclick="openLicense()" aria-haspopup="dialog">ⓘ 오픈소스 라이선스</button>
+<div class="lic-overlay" id="lic-overlay" onclick="if(event.target===this)closeLicense()">
+  <div class="lic-modal" role="dialog" aria-modal="true" aria-labelledby="lic-title">
+    <div class="lic-head">
+      <h2 id="lic-title">출처 및 오픈소스 라이선스</h2>
+      <button class="lic-close" type="button" onclick="closeLicense()" aria-label="닫기">×</button>
+    </div>
+    <div class="lic-body">
+      <h3>이 사이트</h3>
+      <p>화면 구성·안내 문구·프로그램 코드: © 2026 최창훈. 모든 권리 보유.</p>
+
+      <h3>내용 출처</h3>
+      <ul>
+        <li><strong>등교중지 기간·필요 서류·가정 내 생활수칙</strong><br>교육부, 「학교 감염병 예방·위기대응 매뉴얼 제3차 개정판(초·중·고·특수학교용)」, 발간등록번호 11-1342000-001007-01 (교육부·서울특별시교육청 공동 개발)<br><span class="lic-sub">국가·지방자치단체가 업무상 작성한 공공저작물로, 「저작권법」 제24조의2에 따라 출처를 밝히고 이용하였습니다. 매뉴얼 표를 바탕으로 학부모가 읽기 쉽게 다시 썼으며, 2026년 신규 지정 감염병 등 매뉴얼 발간 이후 바뀐 법정 감염병 분류는 질병관리청 고시를 따랐습니다.</span></li>
+        <li><strong>감염병 통계(TOP 5)</strong><br>이 서비스는 질병관리청이 작성하여 공공누리 제4유형(출처표시·상업적 이용금지·변경금지)으로 개방한 「질병관리청_전수신고 감염병 발생현황」을 이용하였으며, 해당 저작물은 공공데이터포털(www.data.go.kr)에서 무료로 내려받을 수 있습니다.<br><span class="lic-sub">신고 수치는 고치지 않고 그대로 보여 주며, 학령기에 흔한 감염병만 골라 순서대로 나열합니다. 이 사이트는 비영리로 운영됩니다.</span></li>
+        <li><strong>월별 주의 감염병</strong><br>질병관리청 감염병포털(dportal.kdca.go.kr)에 공개된 계절별 발생 특성을 참고해 직접 정리했습니다.</li>
+      </ul>
+
+      <h3>글꼴·이모지</h3>
+      <ul>
+        <li><strong>글꼴</strong>: 웹폰트 파일을 넣거나 배포하지 않습니다. 보는 사람의 기기에 설치된 기본 글꼴(Apple SD Gothic Neo, 맑은 고딕 등)을 이름으로만 지정해 표시합니다.</li>
+        <li><strong>이모지</strong>: 이미지 파일이 아닌 유니코드 표준 문자로 입력되어 있으며, 그림은 기기(운영체제)에 내장된 이모지 글꼴로 그려집니다.</li>
+      </ul>
+
+      <h3>오픈소스 구성요소</h3>
+      <table class="lic-table">
+        <tr><th>구성요소</th><th>라이선스</th><th>저작권자</th></tr>
+        <tr><td colspan="3">이 사이트(화면과 통계 조회용 서버 함수 모두)에는 외부 라이브러리·프레임워크·웹폰트가 포함되어 있지 않습니다. 모든 코드는 직접 작성했습니다.</td></tr>
+      </table>
+      <p class="lic-sub" style="margin-top:8px">따라서 Apache-2.0 · MIT · BSD-3-Clause · ISC 등 오픈소스 라이선스의 고지 의무가 발생하지 않습니다. 이후 외부 라이브러리를 추가하면 이 표에 이름·라이선스·저작권자와 라이선스 전문을 함께 싣습니다.</p>
+    </div>
+  </div>
+</div>
+<script>
+function openLicense(){ document.getElementById('lic-overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeLicense(){ document.getElementById('lic-overlay').classList.remove('open'); document.body.style.overflow=''; }
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLicense(); });
+</script>
 </body>
 </html>
