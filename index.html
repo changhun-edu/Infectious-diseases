@@ -281,6 +281,9 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgu
 .lic-table th, .lic-table td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
 .lic-table th { background:var(--card-2); font-weight:700; color:var(--ink); }
 .credit-note { padding-bottom:36px; }
+/* 학교 연장통 바로가기로 찾아온 자리 표시 */
+.qfind{animation:qfind 1.2s 3;border-radius:10px;scroll-margin-top:90px}
+@keyframes qfind{0%,40%{box-shadow:0 0 0 4px rgba(29,111,235,.4)}100%{box-shadow:0 0 0 0 rgba(29,111,235,0)}}
 </style>
 </head>
 <body>
@@ -1262,10 +1265,53 @@ window.addEventListener('pageshow', e => {
     applyState(history.state);
   }
 });
+/* 학교 연장통 바로가기(?q=낱말) — 주소에서 지우기 전에 읽어 둔다 */
+let findQ='';
+try{ findQ=(new URLSearchParams(location.search).get('q')||'').trim(); }catch(e){}
 loadChildInfo();renderList();renderBadge();buildYearOptions();renderRecent();
 /* 초기 진입 — URL 변경 없이 현재 화면을 history에 기록 */
 if(!history.state || !history.state.tab){
   history.replaceState(HOME_STATE, '', location.pathname);
+}
+if(findQ){ history.replaceState(HOME_STATE, '', location.pathname); setTimeout(findOnOpen, 30); }
+
+/* ① 병명·다른 이름이면 그 감염병의 등교중지 안내를 열고
+   ② 상황별 안내(의심·확진·결과 대기)에 있는 말이면 그 안내를 열고
+   ③ 아니면 그 말이 있는 화면을 열어 그 자리를 표시한다. 뒤로가기는 첫 화면으로 */
+function findOnOpen(){
+  const norm=t=>String(t).toLowerCase().replace(/\s+/g,'');
+  const words=findQ.split(/\s+/).filter(w=>w.length>=2).sort((a,b)=>b.length-a.length);
+  const raw=[findQ,...words].filter((w,i,a)=>w&&a.indexOf(w)===i);
+  const mark=el=>{ if(!el) return; setTimeout(()=>{ el.scrollIntoView({block:'center'}); el.classList.add('qfind'); setTimeout(()=>el.classList.remove('qfind'),4000); },120); };
+  for(const w of raw){
+    const qn=norm(w);
+    /* 같은 이름 > 다른 이름이 같음 > 이름이 그 말로 시작 > 학교에서 흔한 병 > 그 말이 들어감 */
+    const rank=x=>{ const n=norm(x.n), al=x.a.map(norm);
+      if(n===qn) return 0; if(al.includes(qn)) return 1; if(n.startsWith(qn)) return 2;
+      if(!(n.includes(qn)||al.some(a=>a.includes(qn)))) return 9; return isSchoolDisease(x.n)?3:4; };
+    const d=DISEASES.map(x=>[rank(x),x]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]).map(r=>r[1])[0];
+    if(d){ switchTab('search',false); showDiseaseDetail(esc(d.n)); return; }
+    const t=Object.keys(RESULTS).find(k=>{ const r=RESULTS[k]; return norm(JSON.stringify(r)).includes(qn); });
+    if(t){
+      const idx={A:0,B:1,C:2}[t], card=document.querySelectorAll('.sit-card')[idx];
+      if(card){ showResult(t, card, true); const ra=document.getElementById('result-area');
+        let hit=null; const walk=document.createTreeWalker(ra,NodeFilter.SHOW_ELEMENT);
+        for(let n;(n=walk.nextNode());) if(norm(n.textContent).includes(qn)) hit=n;
+        mark(hit?(hit.closest('.info-row,li,p,div')||hit):ra); return; }
+    }
+    for(const tab of ['situation','search']){
+      const page=document.getElementById('tab-'+tab);
+      if(!page||!norm(page.textContent).includes(qn)) continue;
+      let hit=null; const walk=document.createTreeWalker(page,NodeFilter.SHOW_ELEMENT);
+      for(let n;(n=walk.nextNode());) if(!/^(SCRIPT|STYLE|SELECT|OPTION|BUTTON|INPUT)$/.test(n.tagName)&&norm(n.textContent).includes(qn)) hit=n;
+      if(!hit) continue;
+      if(tab!=='situation') switchTab(tab);
+      for(let dd=hit.closest('details');dd;dd=dd.parentElement&&dd.parentElement.closest('details')) dd.open=true;
+      const target=hit.closest('li,p,.info-row,details,div')||hit;
+      if(!target.getClientRects().length) continue;
+      mark(target); return;
+    }
+  }
 }
 loadOutbreakBanner();
 
